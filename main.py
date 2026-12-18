@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""Entry for the What Your Smart Fridge Judges You For at 2 AM bounty.
+"""A fridge's 2 AM report to the family group chat.
 
-The program emits one sentence: the message a smart fridge would send
-to the family group chat after the fourth 2 AM door opening. The
-output file is entry.txt inside the directory named by
-MAKEFUN_OUTPUT_DIR, falling back to /output when that variable is
-unset. Only the standard library is used.
-
-Why this line: the count (fourth opening) and the zero snacks taken
-rule out hunger, so the fridge's verdict lands on the one motive left
--- checking whether its cold light still loves them.
+One sentence, written to entry.txt in MAKEFUN_OUTPUT_DIR when set,
+otherwise /output. Standard library only, fully deterministic.
 """
 
-import os
+import os as _os
 
-LINE = (
+# The joke in three beats: the hour and the count set the scene,
+# "zero snacks taken" acquits hunger, and the verdict is that the
+# door keeps opening for the light's affection, not for food.
+FRIDGE_VERDICT = (
     "2 AM, fourth opening, zero snacks taken: they're not hungry, "
     "they're just checking if my cold light still loves them."
 )
+CHARACTER_CAP = 180
 
 
-def output_path() -> str:
-    """Resolve where entry.txt belongs for this run."""
-    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(folder, exist_ok=True)
-    return os.path.join(folder, "entry.txt")
+def destination() -> str:
+    """Folder from the environment wins; /output is the fallback."""
+    folder = _os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    _os.makedirs(folder, exist_ok=True)
+    return _os.path.join(folder, "entry.txt")
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 180, len(LINE)
-    with open(output_path(), "w", encoding="utf-8", newline="") as handle:
-        handle.write(LINE)
+def emit() -> None:
+    """Check the cap and non-blankness, then write, newline-free."""
+    verdict = FRIDGE_VERDICT.strip()
+    assert verdict and len(verdict) <= CHARACTER_CAP, len(verdict)
+    target = destination()
+    with open(target, "w", encoding="utf-8", newline="") as fh:
+        fh.write(verdict)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
